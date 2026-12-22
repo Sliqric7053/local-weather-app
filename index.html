@@ -25,11 +25,6 @@
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.4.0/css/font-awesome.min.css"
       crossorigin="anonymous"
     />
-    <script
-      src="https://code.jquery.com/jquery-3.1.0.min.js"
-      integrity="sha256-cCueBR6CsyA4/9szpPfrX3s49M9vUU5BgtiJj06wt/s="
-      crossorigin="anonymous"
-    ></script>
   </head>
   <body>
     <div class="container">
@@ -41,7 +36,7 @@
                 type="text"
                 id="city"
                 placeholder="Enter City to Search"
-                onfocus="this.value=''"
+                aria-label="City"
               />
               <button id="submit-btn">
                 Submit
@@ -49,6 +44,8 @@
             </div>
           </div>
         </form>
+        <button id="use-location" type="button" aria-describedby="location-note">Use my location</button>
+        <p id="location-note">Location is sent to Open-Meteo for the forecast only when you choose this option.</p>
         <br />
         <div class="cel-to-fah">
           <button id="show-celcius">
@@ -63,9 +60,10 @@
         <h1>Free Code Camp</h1>
         <h3>Local Weather</h3>
         <hr />
-        <div id="temp-data"></div>
+        <div id="temp-data" aria-live="polite"></div>
+        <p>Weather data by <a href="https://open-meteo.com/">Open-Meteo</a></p>
       </section>
     </div>
-    <script src="bundle.js"></script>
+    <script src="main.js"></script>
   </body>
 </html>

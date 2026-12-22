@@ -1,177 +1,77 @@
-document.addEventListener(
-  'DOMContentLoaded',
-  function init() {
-    let lat;
-    let lon;
-    let openWeatherURL;
-    const APP_ID = 'e0e46f68f42f81a76ba608830c740dc2';
+const field = document.getElementById('city');
+const display = document.getElementById('temp-data');
+let requestId = 0;
+let reading;
+let fahrenheit = false;
 
-    function getGeoInfo() {
-      // Get GEO info
+function condition(code) {
+  if (code === 0) return '☀️ Clear';
+  if (code <= 3) return '☁️ Cloudy';
+  if (code === 45 || code === 48) return '🌫️ Fog';
+  if ([71, 73, 75, 77, 85, 86].includes(code)) return '❄️ Snow';
+  if (code >= 95) return '⛈️ Thunderstorm';
+  return '🌧️ Rain';
+}
 
-      const options = {
-        enableHighAccuracy: true,
-        timeout: 5000,
-        maximumAge: 0,
-      };
-
-      function success(pos) {
-        const crd = pos.coords;
-        lat = crd.latitude.toString();
-        lon = crd.longitude.toString();
-        updateUI();
-      }
-
-      function error(err) {
-        // set default latlon
-        lat = '34.5133';
-        lon = '-94.1629';
-        updateUI();
-
-        console.info(`
-        The Latitude and Longitude of center of the earth is 34.5133 and -94.1629 respectively.
-        34.5133 Latitude and -94.1629 Longitude can be mapped to closest address of Earth Lane, Mena, AR 71953, USA.
-        Center of the earth is located in sub-locality, Mena locality, Polk District, Arkansas State of 71953 Country.
-        `);
-        console.warn(`ERROR(${err.code}): ${err.message}`);
-      }
-
-      if ('geolocation' in navigator) {
-        navigator.geolocation.getCurrentPosition(success, error, options);
-      } else {
-        // centre of the earth :)
-        lat = '34.5133';
-        lon = '-94.1629';
-      }
-    }
-
-    function updateUI() {
-      const $city = $('#city');
-      const $celcius = $('#show-celcius');
-      const $fahrenheit = $('#show-fahrenheit');
-      const $body = $('body');
-      const $displayCity = $('#temp-data');
-
-      //params required for the app functionality
-      const city = $city.val();
-
-      // photo api
-      const unsplashUrl = 'https://source.unsplash.com/daily?nature,';
-
-      //clear out old data before new request
-      $displayCity.empty();
-      //Selects elements that have the specified attribute with a value containing a given substring
-      $('img[src*="unsplash"]').remove();
-
-      if (!city) {
-        openWeatherURL = `https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&units=metric&appid=${APP_ID}`;
-      } else {
-        openWeatherURL = `https://api.openweathermap.org/data/2.5/weather?q=${city}&units=metric&appid=${APP_ID}`;
-      }
-
-      // get weather info from openWeatherMap api
-      $.getJSON(openWeatherURL, function(data) {
-        //weather icons
-        const icon = `<img src="https://openweathermap.org/img/w/${
-          data.weather[0].icon
-        }.png">`;
-
-        //display background photo using unsplash api
-        const backgroundImage =
-          unsplashUrl +
-          data.weather[0].description.replace(/\s/g, '').toUpperCase();
-        $body.css('background-image', 'url(' + backgroundImage + ')');
-
-        //add text from apis to HTML
-        $displayCity.append(
-          '<p>' +
-            'Temperature for city of ' +
-            data.name +
-            ', ' +
-            data.sys.country +
-            '</p>' +
-            '<br>'
-        );
-
-        $fahrenheit.click(function() {
-          document.querySelector('.celsius_fahrenheit').innerHTML =
-            '<p>' +
-            'Current: ' +
-            Math.round((data.main.temp * 9) / 5 + 32) +
-            '&#8457' +
-            '</p>';
-
-          document.querySelector('.temp_min').innerHTML =
-            '<p>' +
-            'Min: ' +
-            Math.round((data.main.temp_min * 9) / 5 + 32) +
-            '&#8457' +
-            '</p>';
-
-          document.querySelector('.temp_max').innerHTML =
-            '<p>' +
-            'Max: ' +
-            Math.round((data.main.temp_max * 9) / 5 + 32) +
-            '&#8457' +
-            '</p>';
-        });
-
-        $celcius.click(function() {
-          document.querySelector('.celsius_fahrenheit').innerHTML =
-            '<p>' +
-            'Current: ' +
-            Math.round(data.main.temp) +
-            '&#8451' +
-            '</p>';
-
-          document.querySelector('.temp_min').innerHTML =
-            '<p>' +
-            'Min: ' +
-            Math.round(data.main.temp_min) +
-            '&#8451' +
-            '</p>';
-
-          document.querySelector('.temp_max').innerHTML =
-            '<p>' +
-            'Max: ' +
-            Math.round(data.main.temp_max) +
-            '&#8451' +
-            '</p>';
-        });
-
-        $displayCity.append(
-          '<p class="celsius_fahrenheit">' +
-            'Current: ' +
-            Math.round(data.main.temp) +
-            '&#8451' +
-            '</p>'
-        );
-        $displayCity.append(
-          '<p class="temp_min">' +
-            'Min: ' +
-            Math.round(data.main.temp_min) +
-            '&#8451' +
-            '</p>'
-        );
-        $displayCity.append(
-          '<p class="temp_max">' +
-            'Max: ' +
-            Math.round(data.main.temp_max) +
-            '&#8451' +
-            '</p>'
-        );
-        $displayCity
-          .append(icon)
-          .append(
-            '<p>' + '<em>' + data.weather[0].description + '<em>' + '</p>'
-          );
-      }).fail(function(jqxhr, textStatus, error) {
-        $displayCity.append(`<p>City ${error}! 😢</p>`);
-      });
-      return false;
-    }
-    getGeoInfo();
-    $('#form-container').submit(updateUI);
-  },
-  false
-);
+function render() {
+  if (!reading) return;
+  const temp = value => Math.round(fahrenheit ? value * 9 / 5 + 32 : value) + (fahrenheit ? ' °F' : ' °C');
+  const label = document.createElement('p');
+  label.textContent = reading.place + ' · ' + condition(reading.code);
+  const values = document.createElement('p');
+  values.textContent = 'Current: ' + temp(reading.now) + ' · Low: ' + temp(reading.min) + ' · High: ' + temp(reading.max);
+  display.replaceChildren(label, values);
+}
+function start() {
+  reading = null;
+  display.textContent = 'Loading weather…';
+  return ++requestId;
+}
+async function json(url) {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error('Weather service unavailable');
+  return response.json();
+}
+async function forecast(lat,lon,place,id) {
+  const url = new URL('https://api.open-meteo.com/v1/forecast');
+  url.search = new URLSearchParams({
+    latitude: lat, longitude: lon, current: 'temperature_2m,weather_code',
+    daily: 'temperature_2m_min,temperature_2m_max', timezone: 'auto', forecast_days: '1'
+  });
+  const result = await json(url);
+  if (id !== requestId) return;
+  const data = {place, now: result.current?.temperature_2m, code: result.current?.weather_code,
+    min: result.daily?.temperature_2m_min?.[0], max: result.daily?.temperature_2m_max?.[0]};
+  if (![data.now,data.code,data.min,data.max].every(Number.isFinite)) throw new Error('Missing forecast');
+  reading = data;
+  render();
+}
+document.getElementById('form-container').addEventListener('submit',async event => {
+  event.preventDefault();
+  const id = start();
+  const name = field.value.trim();
+  if (!name) { display.textContent = 'Enter a city to search.'; return; }
+  try {
+    const url = new URL('https://geocoding-api.open-meteo.com/v1/search');
+    url.search = new URLSearchParams({name, count: '1', language: 'en'});
+    const result = await json(url);
+    if (id !== requestId) return;
+    const match = result.results?.[0];
+    if (!match) { display.textContent = 'City not found. Try another spelling.'; return; }
+    await forecast(match.latitude,match.longitude,[match.name,match.admin1,match.country].filter(Boolean).join(', '),id);
+  } catch {
+    if (id === requestId) display.textContent = 'Weather unavailable. Try again.';
+  }
+});
+document.getElementById('use-location').addEventListener('click',() => {
+  const id = start();
+  const denied = () => { if (id === requestId) display.textContent = 'Location unavailable. Search for a city instead.'; };
+  if (!navigator.geolocation) { denied(); return; }
+  navigator.geolocation.getCurrentPosition(async ({coords}) => {
+    if (id !== requestId) return;
+    try { await forecast(coords.latitude,coords.longitude,'Your location',id); }
+    catch { if (id === requestId) display.textContent = 'Weather unavailable. Try again.'; }
+  },denied,{timeout:5000});
+});
+document.getElementById('show-celcius').addEventListener('click',() => { fahrenheit = false; render(); });
+document.getElementById('show-fahrenheit').addEventListener('click',() => { fahrenheit = true; render(); });

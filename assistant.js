@@ -13,7 +13,9 @@ function makeAIRequest() {
     lowC:reading.min, highC:reading.max, condition:condition(reading.code)});
 }
 function handleAIOutput(output) {
-  ai.result.textContent = Object.hasOwn(notes,output) ? 'Model-selected suggestion: ' + notes[output] : 'Could not generate a grounded suggestion.';
+  ai.result.textContent = canRunAI() && Object.hasOwn(notes,output)
+    ? 'Model-selected suggestion: ' + notes[output] + ' Based on ' + reading.place + ' · ' + reading.date + '.'
+    : 'Could not generate a grounded suggestion.';
 }
 const ai = {
   run: document.getElementById('ai-run'),

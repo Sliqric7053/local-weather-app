@@ -1,69 +1,70 @@
-<!DOCTYPE html>
-<html>
-  <head>
-    <!-- The below 3 meta tags *must* come first in the head; any other head content must come *after* these tags -->
-    <meta charset="utf-8" />
-    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Local Weather Application</title>
-    <link
-      rel="stylesheet"
-      href="main.css"
-      media="screen"
-      title="no title"
-      charset="utf-8"
-    />
-    <!-- Latest compiled and minified CSS Bootstrap -->
-    <link
-      rel="stylesheet"
-      href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css"
-      integrity="sha384-BVYiiSIFeK1dGmJRAkycuHAHRg32OmUcww7on3RYdg4Va+PmSTsz/K68vbdEjh4u"
-      crossorigin="anonymous"
-    />
-    <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.4.0/css/font-awesome.min.css"
-      crossorigin="anonymous"
-    />
-  </head>
-  <body>
-    <div class="container">
-      <section id="input-area" class="main-section text-center">
-        <form id="form-container">
-          <div id="search" class="search">
-            <div id="search-header" class="search-header">
-              <input
-                type="text"
-                id="city"
-                placeholder="Enter City to Search"
-                aria-label="City"
-              />
-              <button id="submit-btn">
-                Submit
-              </button>
-            </div>
-          </div>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1020">
+  <title>Weather Desk · Local Weather</title>
+  <link rel="stylesheet" href="suite.css">
+  <link rel="stylesheet" href="main.css">
+  <script defer src="local-ai.js"></script>
+  <script defer src="main.js"></script>
+  <script defer src="assistant.js"></script>
+</head>
+<body class="suite weather">
+  <main class="suite-shell">
+    <header class="suite-header">
+      <span class="suite-brand"><span class="suite-mark" aria-hidden="true">◉</span> Weather Desk</span>
+      <span class="suite-chip">Local conditions</span>
+    </header>
+    <div class="intro">
+      <p class="eyebrow">02 / ATMOSPHERE</p>
+      <h1>Local weather</h1>
+      <p>Check current conditions and today's temperature range.</p>
+    </div>
+    <div class="desk">
+      <section class="suite-panel controls" aria-labelledby="location-title">
+        <h2 id="location-title">Choose a place</h2>
+        <form id="form-container" class="form-grid">
+          <label for="city">City</label>
+          <input id="city" type="text" placeholder="e.g. Berlin" maxlength="120">
+          <button id="submit-btn" type="submit" class="suite-button suite-button--primary">Search weather</button>
         </form>
-        <button id="use-location" type="button" aria-describedby="location-note">Use my location</button>
-        <p id="location-note">Location is sent to Open-Meteo for the forecast only when you choose this option.</p>
-        <br />
-        <div class="cel-to-fah">
-          <button id="show-celcius">
-            °C<i class="fa fa-fw fa-smile-o"></i>
-          </button>
-          <button id="show-fahrenheit">
-            °F <i class="fa fa-fw fa-frown-o"></i>
-          </button>
+        <button id="use-location" class="suite-button locate" type="button" aria-describedby="location-note">Use my location</button>
+        <p id="location-note" class="suite-status">Coordinates go to Open-Meteo only if you choose this option and allow location access.</p>
+      </section>
+      <section class="suite-panel outcome" aria-labelledby="outcome-title">
+        <div class="outcome-head">
+          <div><p class="eyebrow">CURRENT CONDITIONS</p><h2 id="outcome-title">Weather outlook</h2></div>
+          <div class="units" role="group" aria-label="Temperature units">
+            <button type="button" id="show-celcius" class="suite-button" aria-pressed="true" aria-label="Celsius">°C</button>
+            <button type="button" id="show-fahrenheit" class="suite-button" aria-pressed="false" aria-label="Fahrenheit">°F</button>
+          </div>
+        </div>
+        <p id="temp-data" class="suite-status" role="status">Search a city or use your location to begin.</p>
+        <div class="weather-data" id="weather-data" aria-live="polite" hidden>
+          <p id="weather-place"></p>
+          <div class="reading"><span id="weather-now"></span><span id="weather-condition"></span></div>
+          <dl class="range">
+            <div><dt>Today's low</dt><dd id="weather-low"></dd></div>
+            <div><dt>Today's high</dt><dd id="weather-high"></dd></div>
+          </dl>
+          <p id="weather-date" class="suite-status"></p>
         </div>
       </section>
-      <section class="main-section text-center">
-        <h1>Free Code Camp</h1>
-        <h3>Local Weather</h3>
-        <hr />
-        <div id="temp-data" aria-live="polite"></div>
-        <p>Weather data by <a href="https://open-meteo.com/">Open-Meteo</a></p>
-      </section>
     </div>
-    <script src="main.js"></script>
-  </body>
+    <details class="suite-ai">
+      <summary>On-device assistant <span class="suite-chip">Optional</span></summary>
+      <p id="ai-readiness" class="suite-status" role="status">Checking this browser…</p>
+      <p>Get a short planning note from the conditions shown above. It is not a forecast or safety advisory.</p>
+      <div class="actions">
+        <button id="ai-run" type="button" class="suite-button" disabled>Suggest a plan</button>
+        <button id="ai-cancel" type="button" class="suite-button" hidden>Cancel</button>
+      </div>
+      <p id="ai-result" class="suite-status" role="status"></p>
+    </details>
+    <footer><a href="https://open-meteo.com/">Weather data by Open-Meteo</a><span>Current conditions and daily range.</span></footer>
+    <noscript>Enable JavaScript to see the weather.</noscript>
+  </main>
+</body>
 </html>

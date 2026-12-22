@@ -51,7 +51,7 @@ h1 {
 }
 
 #temp-data {
-  color: white;
+  color: #272727;
   font-size: 2em;
   text-emphasis-color: var(--black);
 }
@@ -115,6 +115,7 @@ hr {
 }
 
 .search-header button {
+  color: #272727;
   background: #1dd2af;
   border-left: 1px solid #1eddb8;
   border-radius: 2em;
@@ -127,6 +128,6 @@ hr {
 
 .cel-to-fah button {
   background: transparent;
-  color: rgb(255, 255, 255);
+  color: #272727;
   border-radius: 10px;
 }
